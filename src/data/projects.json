@@ -1,0 +1,62 @@
+[
+  {
+    "n": "01",
+    "title": "Games-React",
+    "desc": "Modular mini game suite — Dice, Guessing, RPS, QR Generator. Clean architecture, 4 games in one.",
+    "href": "https://github.com/Karthikn-VR/Games-React",
+    "demo": "https://karthikn-vr.github.io/Games-React/",
+    "image": "/assets/games.png",
+    "tags": ["React", "JavaScript"],
+    "year": "2025"
+  },
+  {
+    "n": "02",
+    "title": "Ai-Notes-Qa",
+    "desc": "Upload docs, ask questions in natural language. Semantic search + LLMs for accurate answers.",
+    "href": "https://github.com/Karthikn-VR/Ai-Notes-Qa",
+    "demo": null,
+    "image": "/assets/notes.png",
+    "tags": ["RAG", "Python", "JavaScript"],
+    "year": "2025"
+  },
+  {
+    "n": "03",
+    "title": "NexServ",
+    "desc": "Full-stack food ordering with role-based access. React + FastAPI + PostgreSQL.",
+    "href": "https://github.com/Karthikn-VR/NexServ",
+    "demo": "https://nex-serv.vercel.app/",
+    "image": "/assets/nexserv.png",
+    "tags": ["Fullstack", "FastAPI"],
+    "year": "2025"
+  },
+  {
+    "n": "04",
+    "title": "URL-Insight-Ai",
+    "desc": "Transforms cluttered webpages into clean structured data and AI-driven insights. Production-ready.",
+    "href": "https://github.com/Karthikn-VR/URL-Insight-Ai",
+    "demo": null,
+    "image": "/assets/url.png",
+    "tags": ["Python", "JavaScript"],
+    "year": "2025"
+  },
+  {
+    "n": "05",
+    "title": "Pdf-RAG-system",
+    "desc": "Chat with PDFs using FastAPI, React, Ollama and vector DB. RAG in action.",
+    "href": "https://github.com/Karthikn-VR/Pdf-RAG-system",
+    "demo": null,
+    "image": "/assets/rag.png",
+    "tags": ["RAG", "Ollama"],
+    "year": "2025"
+  },
+  {
+    "n": "06",
+    "title": "Detective-Game-3D",
+    "desc": "3D first-person investigation game. React + Three.js + Framer Motion, interactive clues.",
+    "href": "https://github.com/Karthikn-VR/Detective-Game-3D",
+    "demo": "https://detective-game-3-d.vercel.app/",
+    "image": "/assets/3d.png",
+    "tags": ["Three.js", "3D"],
+    "year": "2025"
+  }
+]

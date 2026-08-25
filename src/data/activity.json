@@ -1,0 +1,32 @@
+[
+  {
+    "type": "commit",
+    "repo": "Current",
+    "message": "feat: editorial minimal rebuild +305/-23",
+    "time": "now"
+  },
+  {
+    "type": "commit",
+    "repo": "Pdf-RAG-system",
+    "message": "add Ollama vector search integration",
+    "time": "2d ago"
+  },
+  {
+    "type": "feature",
+    "repo": "NexServ",
+    "message": "fix role-based auth middleware",
+    "time": "5d ago"
+  },
+  {
+    "type": "feature",
+    "repo": "Games-React",
+    "message": "add QR generator game module",
+    "time": "1w ago"
+  },
+  {
+    "type": "learning",
+    "repo": "GenAI",
+    "message": "exploring RAG with LangChain and vector DBs",
+    "time": "2w ago"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(curl -I http://localhost:5173/assets/nexserv.png)",
+      "Bash(python3 -m json.tool)",
+      "Bash(node *)"
+    ]
+  }
+}

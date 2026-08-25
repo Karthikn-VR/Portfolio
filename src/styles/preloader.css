@@ -1,0 +1,135 @@
+/* ============================================================================
+   PRELOADER.CSS — typewriter → ONE single column sweep → portfolio
+   ----------------------------------------------------------------------------
+   Every element moves EXACTLY ONCE (~3s), plays on every page load:
+
+     1. "karthikeyan vr" types out on the themed backdrop
+     2. THE WAVE (single motion, never reverses, never re-animates):
+        the backdrop slides up and away while the eight columns sweep up
+        through the screen, staggered left → right. As they move, the
+        PORTFOLIO IS REVEALED PROGRESSIVELY between/behind them — the
+        rectangles are the mask. Name inverts as they pass under it.
+     3. When the last column has passed, the portfolio is already fully
+        visible. No pause, no fade, nothing after.
+
+   Light theme → white backdrop, black columns. Dark theme → vice-versa.
+   Fully self-contained: every rule is scoped under `.kv-preloader`.
+============================================================================ */
+
+/* container stays transparent — it must never paint over the portfolio */
+.kv-preloader {
+  --kv-bg: #ffffff;
+  --kv-col: #0a0a0a;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+/* vice-versa for the site's dark theme */
+.kv-preloader--dark {
+  --kv-bg: #0a0a0a;
+  --kv-col: #ffffff;
+}
+
+/* ── the eight columns ── */
+.kv-preloader__cols {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ONE transition: from below the screen to above it. That's the single
+   motion — rise, sweep through, gone. No stop, no second leg. */
+.kv-preloader__col {
+  --dur: 1200ms;                            /* the one sweep       */
+  --d: calc(var(--i) * 70ms + 80ms);        /* stagger (left first) */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--i) * 12.5%);
+  width: calc(12.5% + 1px);                 /* +1px: no hairline gaps */
+  background: var(--kv-col);
+  transform: translateY(102%);
+  transition: transform var(--dur) cubic-bezier(0.76, 0, 0.24, 1) var(--d);
+  will-change: transform;
+}
+
+/* wave started → each column makes its single pass */
+.kv-preloader--wave .kv-preloader__col {
+  transform: translateY(-102%);
+}
+
+/* ── the backdrop (the typing surface) ──
+   It also moves ONCE: it slides up and away as the wave begins, so the
+   portfolio appears progressively underneath the passing columns. */
+.kv-preloader__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--kv-bg);
+  transform: translateY(0);
+  transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1) 60ms;
+  will-change: transform;
+}
+
+.kv-preloader--wave .kv-preloader__bg {
+  transform: translateY(-102%);
+}
+
+/* ── the typed name ── */
+/* pure white + difference blend → reads black on the white backdrop and
+   white on the black columns automatically (inverse for dark theme) */
+.kv-preloader__name {
+  position: relative;
+  z-index: 2;
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2rem, 6.4vw, 4.2rem);
+  letter-spacing: 0.015em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #ffffff;
+  mix-blend-mode: difference;
+}
+
+.kv-preloader__caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  animation: kv-caret-blink 0.85s steps(1) infinite;
+}
+
+@keyframes kv-caret-blink {
+  0%, 55%   { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* the name leaves quietly at the very start of the wave — while the
+   backdrop still covers the centre — so it never appears over the site.
+   Opacity only: no boxes, no colour swaps. */
+.kv-preloader--wave .kv-preloader__name {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/* ── reduced motion: no typing / column choreography, quick fade ── */
+@media (prefers-reduced-motion: reduce) {
+  .kv-preloader__col { display: none; }
+  .kv-preloader__caret { animation-duration: 1.4s; }
+  .kv-preloader {
+    background: var(--kv-bg);
+    transition: opacity 0.3s ease;
+  }
+  .kv-preloader--done { opacity: 0; }
+}
