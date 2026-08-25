@@ -39,24 +39,26 @@
     "tags": ["Python", "JavaScript"],
     "year": "2025"
   },
+
   {
     "n": "05",
-    "title": "Pdf-RAG-system",
-    "desc": "Chat with PDFs using FastAPI, React, Ollama and vector DB. RAG in action.",
-    "href": "https://github.com/Karthikn-VR/Pdf-RAG-system",
-    "demo": null,
-    "image": "/assets/rag.png",
-    "tags": ["RAG", "Ollama"],
-    "year": "2025"
-  },
-  {
-    "n": "06",
     "title": "Detective-Game-3D",
     "desc": "3D first-person investigation game. React + Three.js + Framer Motion, interactive clues.",
     "href": "https://github.com/Karthikn-VR/Detective-Game-3D",
     "demo": "https://detective-game-3-d.vercel.app/",
     "image": "/assets/3d.png",
     "tags": ["Three.js", "3D"],
+    "year": "2025"
+  },
+
+  {
+    "n": "06",
+    "title": "Pdf-RAG-system",
+    "desc": "Chat with PDFs using FastAPI, React, Ollama and vector DB. RAG in action.",
+    "href": "https://github.com/Karthikn-VR/Pdf-RAG-system",
+    "demo": null,
+    "image": "/assets/rag.png",
+    "tags": ["RAG", "Ollama"],
     "year": "2025"
   }
 ]
