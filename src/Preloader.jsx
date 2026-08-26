@@ -3,17 +3,16 @@ import { useScrollLock } from './hooks/useScrollLock';
 import './styles/preloader.css';
 
 /* ============================================================================
-   PRELOADER — typewriter → ONE single upward sweep → portfolio revealed
+   PRELOADER — typewriter → upward sweep → portfolio revealed
    ----------------------------------------------------------------------------
    Every element moves EXACTLY ONCE. Plays in full on every page load:
 
-     1. "karthikeyan vr" types out on the themed backdrop
-     2. the wave: backdrop slides up and away WHILE the eight columns make
-        their single upward pass through the screen (staggered left →
-        right). The portfolio is revealed progressively as they move —
-        the rectangles are the mask. No stop, no second leg, no pause.
-     3. when the last column has passed, the portfolio is already fully
-        visible. Nothing happens after — the overlay just unmounts.
+       1. "karthikeyan vr" types out on the themed backdrop
+       2. THE SWEEP: backdrop slides up and away while the eight columns
+          rise from below the screen and exit above it, staggered left →
+          right. The portfolio is revealed progressively from bottom to
+          top as they pass. The name fades at ~60% through the sweep.
+       3. Once the last column has passed, the overlay unmounts.
 
    Light theme → white backdrop + black columns. Dark theme → vice-versa.
    (Reads the same `theme` key the portfolio itself uses.)
@@ -23,7 +22,7 @@ import './styles/preloader.css';
    Esc skips (no click-to-skip — clicks used to interrupt the sequence).
 ============================================================================ */
 
-const NAME = 'karthikeyan vr';
+const NAME = 'Karthikeyan VR';
 const COLS = 8;
 
 /* timeline (ms) */
@@ -34,10 +33,13 @@ const COL_DUR = 1200;                        // each column's ONE sweep
 const COL_DELAY = 80;
 const COL_STEP = 70;
 const DONE_AT = WAVE_AT + COL_DELAY + (COLS - 1) * COL_STEP + COL_DUR + 80;
+const WAVE_DUR = DONE_AT - WAVE_AT;
+const NAME_FADE_AT = WAVE_AT + Math.round(WAVE_DUR * 0.6);
 
 export default function Preloader({ initialTheme }) {
   const [typed, setTyped] = useState(0);
   const [wave, setWave] = useState(false);
+  const [nameDone, setNameDone] = useState(false);
   const [done, setDone] = useState(false);       // reduced-motion fade only
   const [visible, setVisible] = useState(true);
   const timers = useRef([]);
@@ -63,10 +65,11 @@ export default function Preloader({ initialTheme }) {
     } else {
       // 1 · type the name
       for (let i = 1; i <= NAME.length; i++) later(() => setTyped(i), i * TYPE_MS);
-      // 2 · the wave: backdrop leaves, columns make their single pass
+      // 2 · the sweep: backdrop leaves, columns rise from below and exit above
       later(() => setWave(true), WAVE_AT);
-      // 3 · nothing after — portfolio is already fully visible
-      later(finish, DONE_AT);
+      // 3 · name fades at 60% through the sweep, then overlay unmounts
+      later(() => setNameDone(true), NAME_FADE_AT);
+      later(finish, DONE_AT + 300);
     }
 
     return () => {
@@ -80,8 +83,9 @@ export default function Preloader({ initialTheme }) {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         clearTimers();
-        setDone(true);
-        later(finish, 320);
+        setWave(true);
+        later(() => setNameDone(true), 280);
+        later(finish, 580);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -98,6 +102,7 @@ export default function Preloader({ initialTheme }) {
     'kv-preloader',
     dark ? 'kv-preloader--dark' : '',
     wave ? 'kv-preloader--wave' : '',
+    nameDone ? 'kv-preloader--name-done' : '',
     done ? 'kv-preloader--done' : '',
   ].filter(Boolean).join(' ');
 
