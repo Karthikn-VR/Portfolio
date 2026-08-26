@@ -2,7 +2,7 @@
 
 > Editorial minimal portfolio — React, Vite, Vanilla CSS. Built to showcase AI-powered systems, RAG, and fullstack projects.
 
-**Live:** [karthikeyanvr.dev]([https://karthikeyanvr.dev](https://portfolio-eight-phi-lyk5oni9x4.vercel.app/)) • **GitHub:** [Karthikn-VR](https://github.com/Karthikn-VR) • **Email:** karthikeyanvr17@gmail.com
+**Live:** [karthikeyanvr.dev](https://portfolio-eight-phi-lyk5oni9x4.vercel.app/) • **GitHub:** [Karthikn-VR](https://github.com/Karthikn-VR) • **Email:** karthikeyanvr17@gmail.com
 
 ---
 
