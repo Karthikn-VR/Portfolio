@@ -10,12 +10,7 @@ export default defineConfig({
     cors: true,
     hmr: {
       clientPort: 5173
-    },
-    headers: {
-      'X-Frame-Options': 'ALLOWALL'
-    },
-    // @ts-ignore - allow all hosts for preview
-    allowedHosts: true
+    }
   },
   preview: {
     host: '0.0.0.0',

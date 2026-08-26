@@ -1,11 +1,28 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useScrollLock } from './hooks/useScrollLock';
 import activityData from './data/activity.json';
 import projectsData from './data/projects.json';
 import ParticleBackground from './ParticleBackground';
 import myImage from '../Myimage/Myimage.webp';
 import bgImage from '../Myimage/background.webp';
+
+// Project image imports
+import gamesImg from './assets/games.png';
+import notesImg from './assets/notes.png';
+import nexservImg from './assets/nexserv.png';
+import urlImg from './assets/url.png';
+import detectiveImg from './assets/3d.png';
+import ragImg from './assets/rag.png';
+
+const projectImages = {
+  'games.png': gamesImg,
+  'notes.png': notesImg,
+  'nexserv.png': nexservImg,
+  'url.png': urlImg,
+  '3d.png': detectiveImg,
+  'rag.png': ragImg,
+};
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
 // Fix Leaflet marker icon paths
@@ -28,27 +45,52 @@ const skills = [
 /* accent tint per project card — drives the cover gradient */
 const CARD_TINTS = ['#9db8ff', '#c9a8ff', '#ffb98a', '#7fd4c9', '#ffd6e8', '#ffe9c9'];
 
-export default function App() {
+/* parallax configuration — tweak these to tune the hero photo effect */
+const PARALLAX_CONFIG = {
+  sweepPx: 450,           // px of scrolling for full depth sweep
+  baseScale: 1.04,        // background initial scale
+  maxScale: 1.10,         // background max scale at bottom
+  driftXMultiplier: 7,    // horizontal mouse drift multiplier
+  driftYMultiplier: 6,    // vertical mouse drift multiplier
+  scrollYMultiplier: 14,  // vertical scroll drift multiplier
+  maxTilt: 8,             // card tilt in degrees
+  perspective: 900,       // CSS perspective for 3D tilt
+  reducedMotionFactor: 0.4, // motion reduction factor
+  // scroll tint colors (warm amber → cool teal)
+  tintStart: { r: 255, g: 165, b: 0 },
+  tintEnd: { r: 0, g: 180, b: 200 },
+  tintAlpha: 0.07,
+};
+
+/* contact email — single source of truth */
+const CONTACT_EMAIL = 'karthikeyanvr17@gmail.com';
+
+export default function App({ initialTheme, setTheme }) {
   const [time, setTime] = useState(new Date());
-  // init from localStorage directly — no white flash for dark-theme visitors
-  const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('theme') || 'light'; } catch { return 'light'; }
-  });
+  const [theme, setThemeLocal] = useState(initialTheme);
+
+  // Sync with parent theme provider
+  const effectiveSetTheme = (newTheme) => {
+    setThemeLocal(newTheme);
+    if (setTheme) setTheme(newTheme);
+  };
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [copied, setCopied] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
+
+  // Lock scroll when command palette is open
+  useScrollLock(cmdOpen);
   const [spotlightX, setSpotlightX] = useState(50);
   const [spotlightY, setSpotlightY] = useState(50);
+  // Initialize CSS custom properties for spotlight
+  useEffect(() => {
+    document.documentElement.style.setProperty('--spot-x', '50%');
+    document.documentElement.style.setProperty('--spot-y', '50%');
+  }, []);
   const stageRef = React.useRef(null);
   const bgRef = React.useRef(null);
   const fgRef = React.useRef(null);
-
-  // Global scroll unlock failsafe — ensure scroll is always enabled
-  useEffect(() => {
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setTime(new Date()), 1000);
@@ -74,26 +116,27 @@ export default function App() {
   useEffect(() => {
     const stage = stageRef.current, bg = bgRef.current, fg = fgRef.current;
     if (!stage || !bg || !fg) return;
-    const AMP = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1;
+    const AMP = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? PARALLAX_CONFIG.reducedMotionFactor : 1;
     let raf = null;
-    const SWEEP = 450; // px of scrolling for the full depth sweep
     const pointer = { x: 0, y: 0 };
     const update = () => {
       raf = null;
-      const sp = Math.max(-1, Math.min(1, window.scrollY / SWEEP)); // scroll progress
+      const sp = Math.max(-1, Math.min(1, window.scrollY / PARALLAX_CONFIG.sweepPx)); // scroll progress
       const px = pointer.x, py = pointer.y; // -1 → 1 across the photo
       // foreground: STATIC — never moves, never crops
       fg.style.transform = `translate(0, 0)`;
-      // background: subtle parallax drift + gentle zoom (1.04 → 1.10)
-      const z = 1.04 + 0.06 * Math.abs(sp);
-      bg.style.transform = `translate(${(-px * 7 * AMP).toFixed(2)}px, ${(-14 * sp * AMP - py * 6 * AMP).toFixed(2)}px) scale(${z.toFixed(3)})`;
+      // background: subtle parallax drift + gentle zoom (baseScale → maxScale)
+      const z = PARALLAX_CONFIG.baseScale + (PARALLAX_CONFIG.maxScale - PARALLAX_CONFIG.baseScale) * Math.abs(sp);
+      bg.style.transform = `translate(${(-px * PARALLAX_CONFIG.driftXMultiplier * AMP).toFixed(2)}px, ${(-PARALLAX_CONFIG.scrollYMultiplier * sp * AMP - py * PARALLAX_CONFIG.driftYMultiplier * AMP).toFixed(2)}px) scale(${z.toFixed(3)})`;
       // scroll-tint: warm (amber) at top → cool (teal) as you scroll down
       // Apply to the bg element (which has background-color: var(--bg-tint))
       const t = (sp + 1) / 2; // 0 at top, 1 at bottom
-      const r = Math.round(255 * (1 - t) + 0 * t);
-      const g = Math.round(165 * (1 - t) + 180 * t);
-      const b = Math.round(0 * (1 - t) + 200 * t);
-      const a = 0.07;
+      const { r: r1, g: g1, b: b1 } = PARALLAX_CONFIG.tintStart;
+      const { r: r2, g: g2, b: b2 } = PARALLAX_CONFIG.tintEnd;
+      const r = Math.round(r1 * (1 - t) + r2 * t);
+      const g = Math.round(g1 * (1 - t) + g2 * t);
+      const b = Math.round(b1 * (1 - t) + b2 * t);
+      const a = PARALLAX_CONFIG.tintAlpha;
       bg.style.setProperty('--bg-tint', `rgba(${r}, ${g}, ${b}, ${a})`);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -120,33 +163,36 @@ export default function App() {
     const y = ((e.clientY - r.top) / r.height) * 100;
     setSpotlightX(x);
     setSpotlightY(y);
+    document.documentElement.style.setProperty('--spot-x', `${x}%`);
+    document.documentElement.style.setProperty('--spot-y', `${y}%`);
     // Tilt: rotateX = (0.5 - y/100) * maxTilt, rotateY = (x/100 - 0.5) * maxTilt
-    const maxTilt = 8; // degrees
+    const maxTilt = PARALLAX_CONFIG.maxTilt; // degrees
     const rotateX = (0.5 - y / 100) * maxTilt;
     const rotateY = (x / 100 - 0.5) * maxTilt;
-    e.currentTarget.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    e.currentTarget.style.transform = `perspective(${PARALLAX_CONFIG.perspective}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
   };
 
   const handleStageLeave = (e) => {
     // Reset tilt and spotlight
-    e.currentTarget.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    e.currentTarget.style.transform = `perspective(${PARALLAX_CONFIG.perspective}px) rotateX(0deg) rotateY(0deg)`;
     setSpotlightX(50);
     setSpotlightY(50);
+    document.documentElement.style.setProperty('--spot-x', '50%');
+    document.documentElement.style.setProperty('--spot-y', '50%');
   };
 
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-    localStorage.setItem('theme', next);
+    effectiveSetTheme(next);
   };
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('karthikeyanvr17@gmail.com');
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
     } catch {
       /* clipboard unavailable (permission / insecure context) — degrade quietly */
       const ta = document.createElement('textarea');
-      ta.value = 'karthikeyanvr17@gmail.com';
+      ta.value = CONTACT_EMAIL;
       document.body.appendChild(ta);
       ta.select();
       try { document.execCommand('copy'); } catch { /* no-op */ }
@@ -160,7 +206,7 @@ export default function App() {
     { id: 'projects', label: 'Go to Projects', desc: 'View selected works', action: () => { document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }); setCmdOpen(false); } },
     { id: 'github', label: 'Open GitHub', desc: 'Karthikn-VR', action: () => { window.open('https://github.com/Karthikn-VR', '_blank', 'noopener'); setCmdOpen(false); } },
     { id: 'linkedin', label: 'Open LinkedIn', desc: 'Connect', action: () => { window.open('https://www.linkedin.com/in/karthikeyan-v-r-434268274/', '_blank', 'noopener'); setCmdOpen(false); } },
-    { id: 'email', label: 'Copy Email', desc: 'karthikeyanvr17@gmail.com', action: () => { copyEmail(); setCmdOpen(false); } },
+    { id: 'email', label: 'Copy Email', desc: CONTACT_EMAIL, action: () => { copyEmail(); setCmdOpen(false); } },
   ];
 
   const filtered = commands.filter(c => c.label.toLowerCase().includes(cmdQuery.toLowerCase()));
@@ -260,9 +306,9 @@ export default function App() {
           {projectsData.map((p, idx) => (
             <div key={p.n} className={`project-card ${p.demo ? 'has-demo' : ''}`}>
               <div className="project-card-img">
-                {p.image && (
+                {p.image && projectImages[p.image] && (
                   <img
-                    src={p.image}
+                    src={projectImages[p.image]}
                     alt={p.title}
                     className="project-card-image"
                     loading="lazy"
@@ -363,18 +409,13 @@ export default function App() {
           aria-pressed={showActivity}
           aria-label="Toggle between technical skills and recent activity"
           onClick={() => setShowActivity(!showActivity)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setShowActivity(!showActivity);
-            }
-          }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowActivity(!showActivity); } }}
         >
           <div className="block-head mono">
             <span>{showActivity ? 'RECENT ACTIVITY' : 'TECHNICAL SKILLS'}</span>
             <span className="mono small press-hint">{showActivity ? 'PRESS → SKILLS' : 'PRESS → ACTIVITY'}</span>
           </div>
-          
+
           <div className="morph-content">
             <div className="skills-view">
               <div className="skills-grid">
@@ -387,10 +428,10 @@ export default function App() {
               </div>
             </div>
 
-            <div className="activity-view">
+            <div className="activity-view" data-active={showActivity}>
               <div className="activity-list">
                 {activityData.map((item, i) => (
-                  <div key={i} className="activity">
+                  <div key={`${i}-${showActivity}`} className="activity">
                     <span className="c-dot" />
                     <div className="activity-content">
                       <span className="activity-repo">{item.repo}:</span>
@@ -409,10 +450,10 @@ export default function App() {
             <div className="block-head mono"><span>LET'S CONNECT</span></div>
             <p>Always open to interesting projects and conversations. Currently in Chennai, open to remote.</p>
             <div className="mail-row">
-              <a href="mailto:karthikeyanvr17@gmail.com" className="mail-link">karthikeyanvr17@gmail.com</a>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="mail-link">{CONTACT_EMAIL}</a>
               <button onClick={copyEmail} className="copy-btn mono">{copied ? 'COPIED!' : 'COPY'}</button>
             </div>
-            <a href="mailto:karthikeyanvr17@gmail.com" className="cta">Say hello →</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="cta">Say hello →</a>
           </div>
 
           <div className="block large">
@@ -421,7 +462,7 @@ export default function App() {
               <div className="loc-big">Chennai, Tamil Nadu</div>
               <div className="loc-sub mono">Chennai, India • GMT+5:30</div>
               <div className="loc-avail mono">OPEN TO WORK • Freelance • Full-time • Remote</div>
-              <div className="loc-map" style={{ height: '180px', borderRadius: '6px', overflow: 'hidden' }}>
+              <div className="loc-map">
                 <MapContainer
                   center={[13.0827, 80.2707]}
                   zoom={11}

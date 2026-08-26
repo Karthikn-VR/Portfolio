@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useScrollLock } from './hooks/useScrollLock';
 import './styles/preloader.css';
 
 /* ============================================================================
@@ -34,7 +35,7 @@ const COL_DELAY = 80;
 const COL_STEP = 70;
 const DONE_AT = WAVE_AT + COL_DELAY + (COLS - 1) * COL_STEP + COL_DUR + 80;
 
-export default function Preloader() {
+export default function Preloader({ initialTheme }) {
   const [typed, setTyped] = useState(0);
   const [wave, setWave] = useState(false);
   const [done, setDone] = useState(false);       // reduced-motion fade only
@@ -49,19 +50,10 @@ export default function Preloader() {
 
   const finish = () => setVisible(false);
 
-  // Unlock scroll as soon as the preloader is done (visible → false)
-  useEffect(() => {
-    if (!visible) {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    }
-  }, [visible]);
+  // Lock scroll while preloader is visible
+  useScrollLock(visible);
 
   useEffect(() => {
-    // lock scroll while the overlay is up
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduce) {
@@ -77,17 +69,8 @@ export default function Preloader() {
       later(finish, DONE_AT);
     }
 
-    // Failsafe: force-unlock scroll after max 5 seconds no matter what
-    const failsafe = setTimeout(() => {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    }, 5000);
-
     return () => {
       clearTimers();
-      clearTimeout(failsafe);
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -108,9 +91,8 @@ export default function Preloader() {
 
   if (!visible) return null;
 
-  // use the same theme the portfolio itself saved
-  let dark = false;
-  try { dark = localStorage.getItem('theme') === 'dark'; } catch { /* noop */ }
+  // use the theme passed from parent (ThemeProvider)
+  const dark = initialTheme === 'dark';
 
   const cls = [
     'kv-preloader',

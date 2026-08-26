@@ -7,8 +7,6 @@ import React, { useEffect, useRef, useState } from 'react';
    clicks, hovers, command palette and card tilts pass straight through.
 ============================================================================ */
 
-const SHOW_IN_LIGHT = false;
-
 export default function ParticleBackground({ theme }) {
   const canvasRef = useRef(null);
   const animationRef = useRef(null);
@@ -26,9 +24,8 @@ export default function ParticleBackground({ theme }) {
   }, []);
 
   useEffect(() => {
-    /* the cosmic background is a dark-theme feature — light mode stays
-       clean (flip SHOW_IN_LIGHT above to bring it back) */
-    if (prefersReducedMotion || (theme === 'light' && !SHOW_IN_LIGHT)) return;
+    /* particle background is a dark-theme only feature — light mode stays clean */
+    if (prefersReducedMotion || theme === 'light') return;
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -94,7 +91,7 @@ export default function ParticleBackground({ theme }) {
     };
   }, [theme, particleColor, particleOpacity, prefersReducedMotion]);
 
-  const hidden = prefersReducedMotion || (theme === 'light' && !SHOW_IN_LIGHT);
+  const hidden = prefersReducedMotion || theme === 'light';
 
   return (
     <canvas

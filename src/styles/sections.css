@@ -207,51 +207,6 @@
 
 .project-card:hover .project-card-image { transform: scale(1.08); }
 
-/* branded project cover — tint overlay on top of project image */
-.project-cover {
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  padding: 14px 16px;
-  position: relative;
-  background: linear-gradient(180deg, transparent 0%, transparent 40%, rgba(0,0,0,0.6) 100%);
-  transition: transform 0.5s;
-  z-index: 1;
-}
-
-/* tint accent at bottom */
-.project-cover::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 60%;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #9db8ff) 35%, transparent) 0%, transparent 70%);
-  pointer-events: none;
-}
-@supports not (color: color-mix(in srgb, red 10%, blue)) {
-  .project-cover::before { background: linear-gradient(160deg, var(--pc) 0%, transparent 70%); }
-}
-.project-cover-num {
-  position: absolute;
-  top: 6px;
-  right: 14px;
-  font-family: 'Instrument Serif', serif;
-  font-style: italic;
-  font-size: 84px;
-  line-height: 1;
-  color: var(--pc, var(--ink));
-  opacity: 0.16;
-}
-.project-cover-title {
-  font-family: 'Instrument Serif', serif;
-  font-style: italic;
-  font-size: calc(24px * var(--card-scale));
-  line-height: 1.05;
-  color: var(--ink);
-}
-.project-card:hover .project-cover { transform: scale(1.08); }
 .project-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%); }
 .project-card-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; color: var(--ink); font-weight: 700; font-size: calc(10px * var(--label-scale)); }
 
@@ -350,6 +305,9 @@
   margin-left: auto;
   margin-right: auto;
   width: 100%;
+  font-family: inherit;
+  text-align: left;
+  padding: 22px;
 }
 .morph-outer:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .morph-content { position: relative; flex: 1; display: grid; min-height: 340px; }
@@ -376,8 +334,13 @@
 
 /* --- recent activity list --- */
 .activity-list { display: flex; flex-direction: column; gap: 16px; flex: 1; padding-bottom: 8px; }
-.activity { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; min-width: 0; animation: fadeUp 0.45s ease both; color: var(--ink); }
-.activity:nth-child(1) { animation-delay: 0.05s; } .activity:nth-child(2) { animation-delay: 0.1s; } .activity:nth-child(3) { animation-delay: 0.15s; } .activity:nth-child(4) { animation-delay: 0.2s; } .activity:nth-child(5) { animation-delay: 0.25s; }
+.activity { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; min-width: 0; color: var(--ink); }
+.activity-view[data-active="true"] .activity { animation: fadeUp 0.45s ease both; }
+.activity-view[data-active="true"] .activity:nth-child(1) { animation-delay: 0.05s; }
+.activity-view[data-active="true"] .activity:nth-child(2) { animation-delay: 0.1s; }
+.activity-view[data-active="true"] .activity:nth-child(3) { animation-delay: 0.15s; }
+.activity-view[data-active="true"] .activity:nth-child(4) { animation-delay: 0.2s; }
+.activity-view[data-active="true"] .activity:nth-child(5) { animation-delay: 0.25s; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .c-dot { width: 7px; height: 7px; background: var(--ink); border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
 .activity-content { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
@@ -410,7 +373,7 @@
 .location .loc-big { font-family: 'Instrument Serif', serif; font-size: 28px; line-height: 1; margin-bottom: 10px; color: var(--ink); }
 .loc-sub { color: var(--ink2); margin-bottom: 8px; font-size: calc(11.5px * var(--label-scale)); font-weight: 600; }
 .loc-avail { font-weight: 700; margin-bottom: 16px; font-size: calc(11px * var(--label-scale)); letter-spacing: 0.06em; color: var(--ink); }
-.loc-map { border-radius: 6px; overflow: hidden; margin-top: auto; }
+.loc-map { border-radius: 6px; overflow: hidden; margin-top: auto; height: 180px; width: 100%; }
 
 /* ============================================================================
    RESPONSIVE — sections
@@ -435,4 +398,5 @@
   .hero, .projects, .education, .bottom { padding-left: 16px; padding-right: 16px; }
   .projects-cards { grid-template-columns: 1fr; }
   .berkeley-name { font-size: calc(32px * var(--hero-scale)) !important; }
+  .loc-map { height: 220px; }
 }
