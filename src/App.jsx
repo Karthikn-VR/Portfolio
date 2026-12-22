@@ -12,6 +12,7 @@ import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import ProjectsSection from './components/ProjectsSection';
 import EducationSection from './components/EducationSection';
+import CertificationsSection from './components/CertificationsSection';
 import BottomSection from './components/BottomSection';
 import CommandPalette from './components/CommandPalette';
 import Footer from './components/Footer';
@@ -112,6 +113,7 @@ export default function App({ initialTheme, setTheme }) {
     { id: 'github', label: 'Open GitHub', desc: 'Karthikn-VR', action: () => { window.open('https://github.com/Karthikn-VR', '_blank', 'noopener'); setCmdOpen(false); } },
     { id: 'linkedin', label: 'Open LinkedIn', desc: 'Connect', action: () => { window.open('https://www.linkedin.com/in/karthikeyan-v-r-434268274/', '_blank', 'noopener'); setCmdOpen(false); } },
     { id: 'email', label: 'Copy Email', desc: CONTACT_EMAIL, action: () => { copyEmail(); setCmdOpen(false); } },
+    { id: 'certifications', label: 'Go to Certifications', desc: 'View credentials', action: () => { document.getElementById('certifications')?.scrollIntoView({ behavior: 'smooth' }); setCmdOpen(false); } },
   ];
 
   const filtered = commands.filter(c => c.label.toLowerCase().includes(cmdQuery.toLowerCase()));
@@ -138,6 +140,8 @@ export default function App({ initialTheme, setTheme }) {
       <ProjectsSection projectsData={projectsData} />
 
       <EducationSection />
+
+      <CertificationsSection />
 
       <BottomSection
         showActivity={showActivity}

@@ -2,7 +2,7 @@
 
 > Editorial minimal portfolio — React, Vite, Vanilla CSS. Built to showcase AI-powered systems, RAG, and fullstack projects.
 
-**Live:** [karthikeyanvr.dev](https://portfolio-eight-phi-lyk5oni9x4.vercel.app/) • **GitHub:** [Karthikn-VR](https://github.com/Karthikn-VR) • **Email:** karthikeyanvr17@gmail.com
+**Live:** [karthikeyanvr.dev](https://karthikeyanvr.dev) • **GitHub:** [Karthikn-VR](https://github.com/Karthikn-VR) • **Email:** karthikeyanvr17@gmail.com
 
 ---
 
@@ -178,8 +178,14 @@ If you like it, leave a ⭐ on [GitHub](https://github.com/Karthikn-VR/portfolio
 
 ---
 
-## 🙋‍♂️ Contact
+## 🙋‍Contact
 
-**Karthikeyan VR** — Software Engineer  
-📧 karthikeyanvr17@gmail.com  
+**Karthikeyan VR** — Software Engineer
+📧 karthikeyanvr17@gmail.com
 🔗 [LinkedIn](https://www.linkedin.com/in/karthikeyan-v-r-434268274/) • [GitHub](https://github.com/Karthikn-VR)
+
+---
+
+## Certifications
+
+The Certifications section displays the PNG certificates stored in `Certificates/` and links each thumbnail to its full-size image. The AWS Credly badges are available from the compact “View verified AWS badges” disclosure below the gallery. Add or replace image imports and entries in `src/components/CertificationsSection.jsx` to update the collection.

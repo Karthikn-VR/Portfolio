@@ -192,13 +192,32 @@ a { color: inherit; text-decoration: none; }
 ============================================================================ */
 
 @media (max-width: 900px) {
-  .header { grid-template-columns: auto 1fr auto; }
-  /* hide the section links but KEEP the nav — it holds the theme toggle */
-  .nav a { display: none; }
+  :root { --section-space: clamp(28px, 6vw, 52px); --card-gap: clamp(18px, 3.5vw, 30px); }
+  .header { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+  .header-right { display: none; }
+  .nav { justify-content: flex-end; flex-wrap: wrap; gap: 8px 14px; }
 }
 
 @media (max-width: 600px) {
-  .header, .footer { padding-left: 16px; padding-right: 16px; }
-  /* the profile card already shows the time — reclaim the space */
-  .header-right { display: none; }
+  :root { --section-space: 16px; --card-gap: 16px; }
+  .header, .footer { padding: 14px 16px; }
+  .header { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+  .nav { gap: 6px 9px; font-size: 9px; }
+  .nav a { display: inline-block; }
+  .theme-btn { padding: 4px 8px; font-size: 9px; }
+  .footer { font-size: 10px; }
+  .cmd-overlay { padding: 12vh 12px 16px; }
+  .cmd-box { width: 100%; border-radius: 10px; }
+  .cmd-input-wrap { gap: 8px; padding: 12px; }
+  .cmd-input { min-width: 0; font-size: 15px; }
+  .cmd-list { max-height: min(360px, 58dvh); }
+  .cmd-item { gap: 10px; padding: 12px 10px; }
+  .cmd-item-left { min-width: 0; }
+  .cmd-desc { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 360px) {
+  .header { align-items: start; }
+  .nav { max-width: 190px; gap: 5px 8px; font-size: 8px; }
+  .theme-btn { padding: 3px 6px; font-size: 8px; }
 }

@@ -5,6 +5,7 @@ import Preloader from './Preloader.jsx'
 import ErrorBoundary from './ErrorBoundary'
 import './styles/base.css'
 import './styles/sections.css'
+import './styles/certifications.css'
 
 function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
